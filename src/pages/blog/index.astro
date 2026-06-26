@@ -1,0 +1,190 @@
+---
+// ============================================================================
+// 博客列表页 /blog
+// ============================================================================
+
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+// 按年份分组
+const byYear = posts.reduce<Record<number, typeof posts>>((acc, post) => {
+  const year = post.data.date.getFullYear();
+  (acc[year] ??= []).push(post);
+  return acc;
+}, {});
+
+const years = Object.keys(byYear).map(Number).sort((a, b) => b - a);
+
+// 所有标签
+const allTags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+const B = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+---
+
+<BaseLayout
+  title="博客"
+  description="Apodex 的博客 — 记录思考、阅读心得、项目反思与偶尔的杂感。"
+>
+  <div class="container">
+    <header class="page-header">
+      <h1>博客</h1>
+      <p class="muted">
+        想清楚的事，写下来才不会忘。这里有 {posts.length} 篇，共 {years.length} 年的记录。
+      </p>
+    </header>
+
+    {allTags.length > 0 && (
+      <div class="tag-cloud">
+        <span class="tag-label">按标签浏览：</span>
+        {allTags.map((tag) => (
+          <a href={`${B}tags/${tag}`} class="tag">{tag}</a>
+        ))}
+      </div>
+    )}
+
+    <div class="year-sections">
+      {years.map((year) => (
+        <section class="year-section">
+          <h2 class="year-title">{year}</h2>
+          <ul class="post-list">
+            {byYear[year].map((post) => (
+              <li class="post-item">
+                <a href={`${B}blog/${post.slug}`} class="post-link">
+                  <time class="post-date">
+                    {post.data.date.toLocaleDateString('zh-CN', {
+                      month: '2-digit',
+                      day: '2-digit',
+                    })}
+                  </time>
+                  <div class="post-content">
+                    <h3 class="post-title">{post.data.title}</h3>
+                    {post.data.summary && (
+                      <p class="post-summary muted">{post.data.summary}</p>
+                    )}
+                    {post.data.tags.length > 0 && (
+                      <div class="post-tags">
+                        {post.data.tags.map((tag) => (
+                          <span class="tag">#{tag}</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-header {
+    margin-bottom: var(--space-12);
+  }
+
+  .page-header h1 {
+    font-size: var(--text-4xl);
+    margin-bottom: var(--space-3);
+  }
+
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    margin-bottom: var(--space-12);
+    padding: var(--space-4) var(--space-6);
+    background: var(--color-bg-elevated);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+  }
+
+  .tag-label {
+    color: var(--color-fg-muted);
+    font-size: var(--text-sm);
+    margin-right: var(--space-2);
+  }
+
+  .year-section {
+    margin-bottom: var(--space-12);
+  }
+
+  .year-title {
+    font-family: var(--font-serif);
+    font-size: var(--text-2xl);
+    color: var(--color-fg-muted);
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: var(--space-2);
+    margin-bottom: var(--space-6);
+  }
+
+  .post-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .post-item {
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px dashed var(--color-border);
+  }
+
+  .post-item:last-child {
+    border-bottom: none;
+  }
+
+  .post-link {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: var(--space-6);
+    padding: var(--space-6) 0;
+    color: var(--color-fg);
+    transition: padding 0.15s ease;
+  }
+
+  .post-link:hover {
+    text-decoration: none;
+    padding-left: var(--space-2);
+  }
+
+  .post-link:hover .post-title {
+    color: var(--color-accent);
+  }
+
+  .post-date {
+    font-family: var(--font-mono);
+    color: var(--color-fg-subtle);
+    font-size: var(--text-sm);
+    padding-top: 0.3em;
+  }
+
+  .post-title {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    margin: 0 0 var(--space-2);
+    transition: color 0.15s ease;
+  }
+
+  .post-summary {
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  .post-tags {
+    display: flex;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  @media (max-width: 600px) {
+    .post-link {
+      grid-template-columns: 1fr;
+      gap: var(--space-2);
+    }
+  }
+</style>

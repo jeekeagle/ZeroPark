@@ -1,0 +1,185 @@
+---
+// ============================================================================
+// 工作日志 /journal
+// 三档粒度：daily / weekly / monthly，按时间倒序
+// ============================================================================
+
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+
+const all = await getCollection('logs', ({ data }) => data.visibility !== 'private');
+const sorted = all.sort(
+  (a, b) => b.data.periodStart.getTime() - a.data.periodStart.getTime()
+);
+
+const byYear: Record<number, typeof sorted> = {};
+for (const log of sorted) {
+  const year = log.data.periodStart.getFullYear();
+  (byYear[year] ??= []).push(log);
+}
+const years = Object.keys(byYear).map(Number).sort((a, b) => b - a);
+
+const periodLabel: Record<string, string> = {
+  daily: '日',
+  weekly: '周',
+  monthly: '月',
+  quarterly: '季',
+};
+const periodColor: Record<string, string> = {
+  daily: '#4a8268',
+  weekly: '#6b8caf',
+  monthly: '#c47a5a',
+  quarterly: '#9b7ab8',
+};
+const B = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+---
+
+<BaseLayout
+  title="工作日志"
+  description="日复一日的记录。"
+>
+  <div class="container">
+    <header class="page-header">
+      <h1>工作日志</h1>
+      <p class="muted">
+        这里有 {sorted.length} 篇日志。
+        <a href={`${B}blog`} class="muted">想看更系统的文章？去博客 →</a>
+      </p>
+    </header>
+
+    {years.map((year) => (
+      <section class="year-section">
+        <h2 class="year-title">{year}</h2>
+        <div class="log-list">
+          {byYear[year].map((log) => (
+            <a href={`${B}journal/${log.slug}`} class="log-row">
+              <div class="log-date">
+                <span
+                  class="log-period"
+                  style={`color: ${periodColor[log.data.period]}`}
+                >
+                  {periodLabel[log.data.period]}
+                </span>
+                <time>
+                  {log.data.periodStart.toLocaleDateString('zh-CN', {
+                    month: '2-digit',
+                    day: '2-digit',
+                  })}
+                </time>
+                {log.data.periodStart.getTime() !== log.data.periodEnd.getTime() && (
+                  <>
+                    <span class="muted">→</span>
+                    <time>
+                      {log.data.periodEnd.toLocaleDateString('zh-CN', {
+                        month: '2-digit',
+                        day: '2-digit',
+                      })}
+                    </time>
+                  </>
+                )}
+              </div>
+
+              <div class="log-main">
+                <h3 class="log-title">{log.data.title}</h3>
+                {log.data.summary && <p class="log-summary muted">{log.data.summary}</p>}
+                {log.data.tags.length > 0 && (
+                  <div class="log-tags">
+                    {log.data.tags.slice(0, 4).map((tag) => (
+                      <span class="tag">#{tag}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    {sorted.length === 0 && (
+      <p class="muted">还没有日志。<a href={`${B}blog`}>去博客看看 →</a></p>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .page-header {
+    margin-bottom: var(--space-12);
+  }
+
+  .page-header h1 {
+    font-family: var(--font-serif);
+    font-size: var(--text-4xl);
+    margin-bottom: var(--space-3);
+  }
+
+  .year-section {
+    margin-bottom: var(--space-12);
+  }
+
+  .year-title {
+    font-family: var(--font-serif);
+    color: var(--color-fg-muted);
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: var(--space-2);
+    margin-bottom: var(--space-6);
+  }
+
+  .log-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .log-row {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: var(--space-6);
+    padding: var(--space-6) 0;
+    border-bottom: 1px dashed var(--color-border);
+    color: var(--color-fg);
+    transition: padding 0.15s ease;
+  }
+
+  .log-row:hover {
+    text-decoration: none;
+    padding-left: var(--space-2);
+  }
+
+  .log-row:hover .log-title {
+    color: var(--color-accent);
+  }
+
+  .log-date {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-fg-muted);
+  }
+
+  .log-period {
+    padding: 2px var(--space-2);
+    border: 1px solid currentColor;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-xs);
+  }
+
+  .log-title {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    margin: 0 0 var(--space-2);
+    transition: color 0.15s ease;
+  }
+
+  .log-summary {
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  .log-tags {
+    display: flex;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+</style>

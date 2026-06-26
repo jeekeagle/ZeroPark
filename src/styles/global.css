@@ -1,0 +1,332 @@
+/* ==========================================================================
+   Apodex · 全局样式
+   核心原则：少即是多。排版优先，色板克制，留白充足。
+   ========================================================================== */
+
+:root {
+  /* 色板 — 暖中性 + 一点蓝绿 */
+  --color-bg: #fafaf7;
+  --color-bg-elevated: #ffffff;
+  --color-bg-muted: #f3f1ec;
+  --color-fg: #1a1a1a;
+  --color-fg-muted: #6b6b6b;
+  --color-fg-subtle: #999999;
+  --color-border: #e8e6df;
+  --color-border-strong: #d4d1c8;
+  --color-accent: #2d5f4e;        /* 深森林绿 */
+  --color-accent-soft: #4a8268;
+  --color-accent-warm: #c47a5a;   /* 陶土色，给女儿模块 */
+  --color-accent-warm-soft: #e8b89d;
+  --color-link: #2d5f4e;
+  --color-link-hover: #1a3d31;
+
+  /* 字体 */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial,
+    sans-serif;
+  --font-serif: ui-serif, "Source Han Serif SC", "Noto Serif CJK SC",
+    "Songti SC", Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  /* 字号 */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 3rem;
+
+  /* 间距 */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+
+  /* 容器 */
+  --container-narrow: 42rem;   /* 阅读宽度 */
+  --container-base: 56rem;
+  --container-wide: 76rem;
+
+  /* 圆角与阴影 */
+  --radius-sm: 4px;
+  --radius-base: 8px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-base: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #15161a;
+    --color-bg-elevated: #1c1d22;
+    --color-bg-muted: #232429;
+    --color-fg: #ededed;
+    --color-fg-muted: #a8a8a8;
+    --color-fg-subtle: #6b6b6b;
+    --color-border: #2a2b30;
+    --color-border-strong: #3a3b40;
+    --color-accent: #6cb295;
+    --color-accent-soft: #8fc7ad;
+    --color-accent-warm: #e8a98a;
+    --color-accent-warm-soft: #d4916f;
+    --color-link: #8fc7ad;
+    --color-link-hover: #b8e0cf;
+  }
+}
+
+/* ==========================================================================
+   Reset
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  -moz-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.7;
+  color: var(--color-fg);
+  background-color: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+a {
+  color: var(--color-link);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+a:hover {
+  color: var(--color-link-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+/* ==========================================================================
+   布局工具
+   ========================================================================== */
+
+.container {
+  width: 100%;
+  max-width: var(--container-base);
+  margin-inline: auto;
+  padding-inline: var(--space-6);
+}
+
+.container-narrow {
+  width: 100%;
+  max-width: var(--container-narrow);
+  margin-inline: auto;
+  padding-inline: var(--space-6);
+}
+
+.container-wide {
+  width: 100%;
+  max-width: var(--container-wide);
+  margin-inline: auto;
+  padding-inline: var(--space-6);
+}
+
+main {
+  flex: 1;
+  padding-block: var(--space-12) var(--space-24);
+}
+
+/* ==========================================================================
+   排版
+   ========================================================================== */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--color-fg);
+}
+
+h1 {
+  font-size: var(--text-4xl);
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: var(--text-2xl);
+  margin-top: var(--space-12);
+  margin-bottom: var(--space-4);
+}
+
+h3 {
+  font-size: var(--text-xl);
+  margin-top: var(--space-8);
+  margin-bottom: var(--space-3);
+}
+
+p {
+  margin-block: var(--space-4);
+}
+
+ul,
+ol {
+  padding-left: var(--space-6);
+}
+
+li {
+  margin-block: var(--space-2);
+}
+
+blockquote {
+  border-left: 3px solid var(--color-accent);
+  padding-left: var(--space-4);
+  margin-block: var(--space-6);
+  color: var(--color-fg-muted);
+  font-style: italic;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--color-bg-muted);
+  padding: 0.15em 0.4em;
+  border-radius: var(--radius-sm);
+}
+
+pre {
+  background: var(--color-bg-muted);
+  padding: var(--space-4);
+  border-radius: var(--radius-base);
+  overflow-x: auto;
+  font-size: var(--text-sm);
+  margin-block: var(--space-6);
+}
+
+pre code {
+  background: transparent;
+  padding: 0;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin-block: var(--space-12);
+}
+
+/* ==========================================================================
+   通用组件
+   ========================================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-6);
+  background: var(--color-accent);
+  color: #fff;
+  border-radius: var(--radius-base);
+  font-weight: 500;
+  transition: background 0.15s ease;
+}
+
+.btn:hover {
+  background: var(--color-link-hover);
+  color: #fff;
+  text-decoration: none;
+}
+
+.tag {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-bg-muted);
+  color: var(--color-fg-muted);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.tag:hover {
+  background: var(--color-border);
+  color: var(--color-fg);
+  text-decoration: none;
+}
+
+.muted {
+  color: var(--color-fg-muted);
+}
+
+.subtle {
+  color: var(--color-fg-subtle);
+  font-size: var(--text-sm);
+}
+
+/* 网格 */
+.grid {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.grid-2 {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.grid-3 {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+/* ==========================================================================
+   女儿模块的暖色主题（局部覆盖）
+   ========================================================================== */
+
+.daughter-theme {
+  --color-accent: var(--color-accent-warm);
+  --color-link: var(--color-accent-warm);
+  --color-link-hover: var(--color-accent-warm-soft);
+}

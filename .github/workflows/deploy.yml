@@ -1,0 +1,64 @@
+name: Deploy to GitHub Pages
+
+on:
+  # 每次 push 到 main 都触发
+  push:
+    branches: [main]
+  # 允许手动触发（Actions 页面 Run workflow）
+  workflow_dispatch:
+
+# 让一个 workflow 运行的时候，取消之前还在排队的运行
+concurrency:
+  group: 'pages'
+  cancel-in-progress: false
+
+# 设置 NODE_VERSION 等可被所有 job 引用
+env:
+  NODE_VERSION: '20'
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm（可选，没装会跳过）
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+        continue-on-error: true
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+          retention-days: 1
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

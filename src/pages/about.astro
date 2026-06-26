@@ -1,0 +1,73 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+const B = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+---
+
+<BaseLayout title="关于" description="关于 Apodex 和它的主人。">
+  <article class="about container-narrow">
+    <h1>关于这个园子</h1>
+
+    <p class="lead">
+      <strong>Apodex</strong> 是我给自己造的一座数字小园子。
+      名字来自 <em>Apothecary</em>（药剂师）和 <em>Codex</em>（典籍）的组合——
+      想要一个地方，安放那些值得反复拿出来端详的东西。
+    </p>
+
+    <p>
+      这里有我读过的书、看过的电影、做过的项目、写下的工作日志，
+      还有一个专属的角落，留给我女儿的画作、她讲的故事、她长高的痕迹。
+    </p>
+
+    <h2>一些原则</h2>
+    <ul>
+      <li><strong>公开</strong>：这是一个公开站，因为我希望被看见的部分能被看见。</li>
+      <li><strong>克制</strong>：不追求花哨的样式，让文字自己说话。</li>
+      <li><strong>长留</strong>：所有内容以 Markdown 形式存在仓库里，五年后十年后依然可读。</li>
+      <li><strong>零成本</strong>：托管在 GitHub Pages，没有任何运营负担。</li>
+    </ul>
+
+    <h2>技术</h2>
+    <p>
+      站点用 <a href="https://astro.build">Astro</a> 构建——一个把「内容站」做到极致优雅的框架。
+      所有内容都是 <code>.md</code> 文件，提交到 GitHub 后自动部署。
+    </p>
+
+    <h2>联系</h2>
+    <p>
+      欢迎通过 GitHub 找到我（链接在页脚）。
+      如果你也在记录自己的数字园子，我想知道。
+    </p>
+  </article>
+</BaseLayout>
+
+<style>
+  .about {
+    padding-top: var(--space-8);
+  }
+
+  .about h1 {
+    font-family: var(--font-serif);
+    font-size: var(--text-4xl);
+    margin-bottom: var(--space-8);
+  }
+
+  .about h2 {
+    font-size: var(--text-xl);
+    margin-top: var(--space-12);
+    margin-bottom: var(--space-4);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .about p,
+  .about li {
+    font-family: var(--font-serif);
+    font-size: 1.0625rem;
+    line-height: 1.85;
+  }
+
+  .lead {
+    font-size: 1.2rem !important;
+    color: var(--color-fg);
+  }
+</style>

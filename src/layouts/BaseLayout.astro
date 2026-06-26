@@ -1,0 +1,71 @@
+---
+// ============================================================================
+// BaseLayout · 所有页面的基础布局
+// 接收：title、description、theme（normal | daughter 用于女儿模块暖色）
+// ============================================================================
+
+import '~/styles/global.css';
+import Header from '~/components/Header.astro';
+import Footer from '~/components/Footer.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  theme?: 'normal' | 'daughter';
+  ogImage?: string;
+}
+
+const {
+  title,
+  description = 'Apodex · 个人数字园 — 记录阅读、电影、项目、工作与女儿的成长',
+  theme = 'normal',
+  ogImage,
+} = Astro.props;
+
+const fullTitle = title === 'Apodex' ? title : `${title} · Apodex`;
+const siteUrl = Astro.site?.toString() ?? 'https://apodex.com';
+const canonical = new URL(Astro.url.pathname, siteUrl).toString();
+const B = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <link rel="icon" type="image/svg+xml" href={`${B}favicon.svg`} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Apodex 博客"
+      href={`${B}rss.xml`}
+    />
+
+    <meta name="theme-color" content="#fafaf7" />
+  </head>
+  <body class:list={[{ 'daughter-theme': theme === 'daughter' }]}>
+    <Header theme={theme} />
+    <main>
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

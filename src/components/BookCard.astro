@@ -1,0 +1,91 @@
+---
+// BookCard · 书单卡片
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  book: CollectionEntry<'books'>;
+}
+
+const { book } = Astro.props;
+const B = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+---
+
+<a href={`${B}reading/${book.slug}`} class="book-card">
+  {book.data.cover ? (
+    <img src={book.data.cover} alt={book.data.title} class="book-cover" loading="lazy" />
+  ) : (
+    <div class="book-cover-placeholder">
+      <span>{book.data.title.slice(0, 4)}</span>
+    </div>
+  )}
+  <div class="book-info">
+    <h3 class="book-title">{book.data.title}</h3>
+    <p class="book-author muted">{book.data.author}</p>
+    {book.data.rating !== undefined && book.data.rating > 0 && (
+      <p class="book-rating">
+        {'★'.repeat(book.data.rating)}<span class="muted">{'☆'.repeat(5 - book.data.rating)}</span>
+      </p>
+    )}
+  </div>
+</a>
+
+<style>
+  .book-card {
+    display: block;
+    color: var(--color-fg);
+    text-decoration: none;
+    transition: transform 0.2s ease;
+  }
+
+  .book-card:hover {
+    text-decoration: none;
+    transform: translateY(-4px);
+  }
+
+  .book-cover {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-base);
+    box-shadow: var(--shadow-base);
+    margin-bottom: var(--space-3);
+    transition: box-shadow 0.2s ease;
+  }
+
+  .book-card:hover .book-cover {
+    box-shadow: var(--shadow-lg);
+  }
+
+  .book-cover-placeholder {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    background: var(--color-bg-muted);
+    border-radius: var(--radius-base);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-fg-muted);
+    font-family: var(--font-serif);
+    font-size: var(--text-2xl);
+    margin-bottom: var(--space-3);
+  }
+
+  .book-title {
+    font-size: var(--text-base);
+    font-weight: 600;
+    margin: 0 0 var(--space-1);
+    line-height: 1.4;
+  }
+
+  .book-author {
+    font-size: var(--text-sm);
+    margin: 0;
+  }
+
+  .book-rating {
+    color: #e8b43d;
+    font-size: var(--text-sm);
+    margin: var(--space-1) 0 0;
+    letter-spacing: 1px;
+  }
+</style>

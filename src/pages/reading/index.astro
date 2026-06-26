@@ -1,0 +1,99 @@
+---
+// ============================================================================
+// 书单 /reading
+// ============================================================================
+
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import BookCard from '~/components/BookCard.astro';
+
+const allBooks = await getCollection('books');
+
+const byStatus = {
+  reading: allBooks.filter((b) => b.data.status === 'reading'),
+  read: allBooks
+    .filter((b) => b.data.status === 'read')
+    .sort((a, b) => (b.data.finishedAt?.getTime() ?? 0) - (a.data.finishedAt?.getTime() ?? 0)),
+  wishlist: allBooks.filter((b) => b.data.status === 'wishlist'),
+  abandoned: allBooks.filter((b) => b.data.status === 'abandoned'),
+};
+
+const totalRead = byStatus.read.length;
+const B = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+---
+
+<BaseLayout
+  title="书单"
+  description={`已读完 ${totalRead} 本书。这里是我的阅读记录。`}
+>
+  <div class="container">
+    <header class="page-header">
+      <h1>书单</h1>
+      <p class="muted">
+        已读完 <strong>{totalRead}</strong> 本 ·
+        在读 <strong>{byStatus.reading.length}</strong> 本 ·
+        想读 <strong>{byStatus.wishlist.length}</strong> 本
+      </p>
+    </header>
+
+    {byStatus.reading.length > 0 && (
+      <section class="status-section">
+        <h2 class="status-title">📖 在读</h2>
+        <div class="grid grid-3">
+          {byStatus.reading.map((book) => <BookCard book={book} />)}
+        </div>
+      </section>
+    )}
+
+    {byStatus.read.length > 0 && (
+      <section class="status-section">
+        <h2 class="status-title">✓ 已读</h2>
+        <div class="grid grid-3">
+          {byStatus.read.map((book) => <BookCard book={book} />)}
+        </div>
+      </section>
+    )}
+
+    {byStatus.wishlist.length > 0 && (
+      <section class="status-section">
+        <h2 class="status-title">☆ 想读</h2>
+        <div class="grid grid-3">
+          {byStatus.wishlist.map((book) => <BookCard book={book} />)}
+        </div>
+      </section>
+    )}
+
+    {byStatus.abandoned.length > 0 && (
+      <section class="status-section">
+        <h2 class="status-title">× 弃读</h2>
+        <div class="grid grid-3">
+          {byStatus.abandoned.map((book) => <BookCard book={book} />)}
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .page-header {
+    margin-bottom: var(--space-12);
+  }
+
+  .page-header h1 {
+    font-family: var(--font-serif);
+    font-size: var(--text-4xl);
+    margin-bottom: var(--space-3);
+  }
+
+  .status-section {
+    margin-bottom: var(--space-16);
+  }
+
+  .status-title {
+    font-size: var(--text-xl);
+    color: var(--color-fg-muted);
+    margin-bottom: var(--space-6);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+  }
+</style>

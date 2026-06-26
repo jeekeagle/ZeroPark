@@ -1,0 +1,543 @@
+---
+// ============================================================================
+// 童话屋首页 /daughter
+// 时间线 + 画作墙 + 故事列表
+// ============================================================================
+
+import { getCollection } from 'astro:content';
+import DaughterLayout from '~/layouts/DaughterLayout.astro';
+
+const all = await getCollection('daughter');
+
+// 按类型分类
+const artworks = all.filter((d) => d.data.kind === 'artwork').sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const stories = all.filter((d) => d.data.kind === 'story').sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const milestones = all.filter((d) => d.data.kind === 'milestone').sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const photos = all.filter((d) => d.data.kind === 'photo').sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+// 按时间线组织（所有条目按时间倒序）
+const timeline = all.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+// 最新一条作为 hero
+const latest = timeline[0];
+
+const kindLabel: Record<string, string> = {
+  artwork: '画作',
+  story: '故事',
+  milestone: '里程碑',
+  photo: '照片',
+};
+
+const kindEmoji: Record<string, string> = {
+  artwork: '🎨',
+  story: '📖',
+  milestone: '⭐',
+  photo: '📷',
+};
+const B = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+---
+
+<DaughterLayout title="童话屋">
+  <!-- 顶部欢迎 -->
+  <section class="house-hero container-narrow">
+    <div class="house-emoji" aria-hidden="true">🏡</div>
+    <h1>女儿的童话屋</h1>
+    <p class="house-subtitle">
+      这里住着我女儿的小作品、她讲过的故事、和那些值得记下来的一刻。
+    </p>
+    <div class="house-stats">
+      <span><strong>{artworks.length}</strong> 幅画</span>
+      <span><strong>{stories.length}</strong> 个故事</span>
+      <span><strong>{milestones.length}</strong> 个里程碑</span>
+      <span><strong>{photos.length}</strong> 张照片</span>
+    </div>
+  </section>
+
+  <!-- 最新一条：hero card -->
+  {latest && (
+    <section class="container-narrow latest-section">
+      <p class="section-eyebrow">最新记录</p>
+      <a href={`${B}daughter/${latest.slug}`} class="latest-card">
+        <div class="latest-meta">
+          <span class="latest-kind">{kindEmoji[latest.data.kind]} {kindLabel[latest.data.kind]}</span>
+          {latest.data.ageYears !== undefined && (
+            <span class="latest-age">{latest.data.ageYears} 岁{latest.data.ageMonths ? `${latest.data.ageMonths} 个月` : ''}</span>
+          )}
+          <time class="latest-date">
+            {latest.data.date.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}
+          </time>
+        </div>
+        <h2 class="latest-title">{latest.data.title}</h2>
+        {latest.data.summary && <p class="latest-summary">{latest.data.summary}</p>}
+        {latest.data.media[0] && latest.data.media[0].type === 'image' && (
+          <div class="latest-image-wrap">
+            <img src={`${B}${latest.data.media[0].src.replace(/^\//, '')}`} alt={latest.data.title} class="latest-image" loading="lazy" />
+          </div>
+        )}
+      </a>
+    </section>
+  )}
+
+  <!-- 画作墙 -->
+  {artworks.length > 0 && (
+    <section class="container-wide gallery-section">
+      <div class="gallery-header">
+        <h2>🎨 画作墙</h2>
+        <p class="muted">共 {artworks.length} 幅 · 按时间倒序</p>
+      </div>
+      <div class="art-grid">
+        {artworks.slice(0, 12).map((art) => {
+          const img = art.data.media[0];
+          return (
+            <a href={`${B}daughter/${art.slug}`} class="art-tile">
+              {img ? (
+                <img src={`${B}${img.src.replace(/^\//, '')}`} alt={art.data.title} class="art-image" loading="lazy" />
+              ) : (
+                <div class="art-placeholder">
+                  <span>{kindEmoji.artwork}</span>
+                </div>
+              )}
+              <div class="art-caption">
+                <span class="art-title">{art.data.title}</span>
+                <span class="art-date muted">
+                  {art.data.date.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit' })}
+                </span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  )}
+
+  <!-- 故事 -->
+  {stories.length > 0 && (
+    <section class="container-wide">
+      <div class="gallery-header">
+        <h2>📖 她讲的故事</h2>
+        <p class="muted">{stories.length} 个</p>
+      </div>
+      <div class="story-list">
+        {stories.map((story) => (
+          <a href={`${B}daughter/${story.slug}`} class="story-row">
+            <span class="story-icon">📖</span>
+            <div class="story-main">
+              <h3 class="story-title">{story.data.title}</h3>
+              {story.data.summary && <p class="story-summary muted">{story.data.summary}</p>}
+            </div>
+            <time class="story-date muted">
+              {story.data.date.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit' })}
+            </time>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- 里程碑 -->
+  {milestones.length > 0 && (
+    <section class="container-wide">
+      <div class="gallery-header">
+        <h2>⭐ 里程碑</h2>
+        <p class="muted">值得记住的时刻</p>
+      </div>
+      <div class="milestone-list">
+        {milestones.map((m) => (
+          <a href={`${B}daughter/${m.slug}`} class="milestone-row">
+            <div class="milestone-star">⭐</div>
+            <div class="milestone-main">
+              <h3 class="milestone-title">{m.data.title}</h3>
+              {m.data.summary && <p class="milestone-summary muted">{m.data.summary}</p>}
+            </div>
+            {m.data.ageYears !== undefined && (
+              <span class="milestone-age">{m.data.ageYears} 岁{m.data.ageMonths ? `${m.data.ageMonths}` : ''}</span>
+            )}
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- 时间线 -->
+  <section class="container-narrow timeline-section">
+    <h2 class="timeline-title">完整时间线</h2>
+    <ol class="timeline">
+      {timeline.map((item, idx) => (
+        <li class="timeline-item">
+          <div class="timeline-dot">{kindEmoji[item.data.kind]}</div>
+          <a href={`${B}daughter/${item.slug}`} class="timeline-card">
+            <div class="timeline-meta">
+              <time class="timeline-date">
+                {item.data.date.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}
+              </time>
+              <span class="timeline-kind">{kindLabel[item.data.kind]}</span>
+              {item.data.ageYears !== undefined && (
+                <span class="timeline-age">{item.data.ageYears}岁{item.data.ageMonths || ''}</span>
+              )}
+            </div>
+            <h3 class="timeline-item-title">{item.data.title}</h3>
+            {item.data.summary && <p class="timeline-summary muted">{item.data.summary}</p>}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+</DaughterLayout>
+
+<style>
+  .house-hero {
+    text-align: center;
+    padding-block: var(--space-12) var(--space-8);
+  }
+
+  .house-emoji {
+    font-size: 4rem;
+    margin-bottom: var(--space-4);
+  }
+
+  .house-hero h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(var(--text-4xl), 6vw, var(--text-5xl));
+    color: var(--color-accent-warm);
+    margin-bottom: var(--space-4);
+    letter-spacing: -0.02em;
+  }
+
+  .house-subtitle {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    color: var(--color-fg-muted);
+    line-height: 1.7;
+    max-width: 32rem;
+    margin: 0 auto var(--space-6);
+  }
+
+  .house-stats {
+    display: flex;
+    gap: var(--space-6);
+    justify-content: center;
+    flex-wrap: wrap;
+    color: var(--color-fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  .house-stats strong {
+    color: var(--color-accent-warm);
+    font-size: var(--text-lg);
+    margin-right: 4px;
+  }
+
+  .section-eyebrow {
+    color: var(--color-accent-warm);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    margin-bottom: var(--space-3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* 最新一条 hero */
+  .latest-section {
+    padding-block: var(--space-8) var(--space-12);
+  }
+
+  .latest-card {
+    display: block;
+    background: var(--color-bg-elevated);
+    border: 1px solid color-mix(in srgb, var(--color-accent-warm) 30%, transparent);
+    border-radius: var(--radius-lg);
+    padding: var(--space-8);
+    color: var(--color-fg);
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .latest-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+    text-decoration: none;
+  }
+
+  .latest-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  .latest-kind {
+    background: color-mix(in srgb, var(--color-accent-warm) 18%, transparent);
+    color: var(--color-accent-warm);
+    padding: 4px var(--space-3);
+    border-radius: var(--radius-pill);
+    font-weight: 500;
+  }
+
+  .latest-age,
+  .latest-date {
+    color: var(--color-fg-muted);
+  }
+
+  .latest-title {
+    font-family: var(--font-serif);
+    font-size: clamp(var(--text-2xl), 4vw, var(--text-3xl));
+    margin: 0 0 var(--space-3);
+    color: var(--color-fg);
+  }
+
+  .latest-summary {
+    color: var(--color-fg-muted);
+    line-height: 1.7;
+    margin: 0;
+  }
+
+  .latest-image-wrap {
+    margin-top: var(--space-6);
+    border-radius: var(--radius-base);
+    overflow: hidden;
+  }
+
+  .latest-image {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* 章节标题 */
+  .gallery-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-block: var(--space-12) var(--space-6);
+  }
+
+  .gallery-header h2 {
+    font-family: var(--font-serif);
+    font-size: var(--text-3xl);
+    margin: 0;
+  }
+
+  /* 画作网格 */
+  .art-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: var(--space-4);
+  }
+
+  .art-tile {
+    display: block;
+    background: var(--color-bg-elevated);
+    border-radius: var(--radius-base);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s ease;
+    color: var(--color-fg);
+  }
+
+  .art-tile:hover {
+    transform: translateY(-3px) rotate(-0.5deg);
+    box-shadow: var(--shadow-lg);
+    text-decoration: none;
+  }
+
+  .art-image {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    background: var(--color-bg-muted);
+  }
+
+  .art-placeholder {
+    width: 100%;
+    aspect-ratio: 1;
+    background: color-mix(in srgb, var(--color-accent-warm) 10%, transparent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+  }
+
+  .art-caption {
+    padding: var(--space-3);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+
+  .art-title {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .art-date {
+    font-size: var(--text-xs);
+    font-family: var(--font-mono);
+    white-space: nowrap;
+  }
+
+  /* 故事列表 */
+  .story-list,
+  .milestone-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .story-row,
+  .milestone-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: var(--space-4);
+    align-items: center;
+    padding: var(--space-4) var(--space-6);
+    border-bottom: 1px dashed var(--color-border);
+    color: var(--color-fg);
+    transition: padding 0.15s ease;
+  }
+
+  .story-row:hover,
+  .milestone-row:hover {
+    text-decoration: none;
+    padding-left: calc(var(--space-6) + var(--space-2));
+  }
+
+  .story-row:hover .story-title,
+  .milestone-row:hover .milestone-title {
+    color: var(--color-accent-warm);
+  }
+
+  .story-icon,
+  .milestone-star {
+    font-size: 1.5rem;
+  }
+
+  .story-title,
+  .milestone-title {
+    font-size: var(--text-base);
+    font-weight: 600;
+    margin: 0 0 var(--space-1);
+    transition: color 0.15s ease;
+  }
+
+  .story-summary,
+  .milestone-summary {
+    font-size: var(--text-sm);
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .milestone-age {
+    background: color-mix(in srgb, var(--color-accent-warm) 15%, transparent);
+    color: var(--color-accent-warm);
+    padding: 2px var(--space-3);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  /* 时间线 */
+  .timeline-section {
+    padding-block: var(--space-16);
+  }
+
+  .timeline-title {
+    font-family: var(--font-serif);
+    font-size: var(--text-3xl);
+    text-align: center;
+    margin-bottom: var(--space-12);
+  }
+
+  .timeline {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    position: relative;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 1.25rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: color-mix(in srgb, var(--color-accent-warm) 30%, transparent);
+  }
+
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+    position: relative;
+  }
+
+  .timeline-dot {
+    width: 2.5rem;
+    height: 2.5rem;
+    background: var(--color-bg-elevated);
+    border: 2px solid var(--color-accent-warm);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    z-index: 1;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .timeline-card {
+    display: block;
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-base);
+    padding: var(--space-4) var(--space-6);
+    color: var(--color-fg);
+    transition: all 0.15s ease;
+  }
+
+  .timeline-card:hover {
+    border-color: var(--color-accent-warm);
+    text-decoration: none;
+  }
+
+  .timeline-meta {
+    display: flex;
+    gap: var(--space-3);
+    align-items: baseline;
+    font-size: var(--text-xs);
+    color: var(--color-fg-muted);
+    margin-bottom: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  .timeline-date {
+    font-family: var(--font-mono);
+  }
+
+  .timeline-kind {
+    background: color-mix(in srgb, var(--color-accent-warm) 12%, transparent);
+    color: var(--color-accent-warm);
+    padding: 1px var(--space-2);
+    border-radius: var(--radius-pill);
+    font-weight: 500;
+  }
+
+  .timeline-item-title {
+    font-size: var(--text-base);
+    font-weight: 600;
+    margin: 0 0 var(--space-1);
+  }
+
+  .timeline-summary {
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    margin: 0;
+  }
+</style>

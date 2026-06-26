@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b8e0f0"/>
+      <stop offset="100%" stop-color="#e8f4f8"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#sky2)"/>
+  <!-- 云 -->
+  <ellipse cx="80" cy="80" rx="35" ry="15" fill="white" opacity="0.9"/>
+  <ellipse cx="320" cy="100" rx="40" ry="18" fill="white" opacity="0.9"/>
+  <ellipse cx="200" cy="60" rx="30" ry="12" fill="white" opacity="0.9"/>
+  <!-- 草地 -->
+  <path d="M 0 350 L 400 350 L 400 400 L 0 400 Z" fill="#a8d67a"/>
+  <!-- 房子（彩虹分层） -->
+  <rect x="100" y="200" width="200" height="50" fill="#ff6b9d" stroke="#2a2a2a" stroke-width="3"/>
+  <rect x="100" y="150" width="200" height="50" fill="#ffd966" stroke="#2a2a2a" stroke-width="3"/>
+  <rect x="100" y="100" width="200" height="50" fill="#5ab8e8" stroke="#2a2a2a" stroke-width="3"/>
+  <rect x="100" y="60" width="200" height="40" fill="#ffb8e0" stroke="#2a2a2a" stroke-width="3"/>
+  <!-- 屋顶 -->
+  <path d="M 80 60 L 200 0 L 320 60 Z" fill="#b87edb" stroke="#2a2a2a" stroke-width="3"/>
+  <!-- 窗户 -->
+  <rect x="130" y="170" width="25" height="25" fill="#fff7c2" stroke="#2a2a2a" stroke-width="3"/>
+  <line x1="142" y1="170" x2="142" y2="195" stroke="#2a2a2a" stroke-width="2"/>
+  <line x1="130" y1="182" x2="155" y2="182" stroke="#2a2a2a" stroke-width="2"/>
+  <rect x="240" y="170" width="25" height="25" fill="#fff7c2" stroke="#2a2a2a" stroke-width="3"/>
+  <line x1="252" y1="170" x2="252" y2="195" stroke="#2a2a2a" stroke-width="2"/>
+  <line x1="240" y1="182" x2="265" y2="182" stroke="#2a2a2a" stroke-width="2"/>
+  <!-- 门 -->
+  <rect x="180" y="115" width="40" height="55" fill="#8b4513" stroke="#2a2a2a" stroke-width="3" rx="3"/>
+  <circle cx="213" cy="145" r="2" fill="#ffd966"/>
+  <!-- 烟囱 -->
+  <rect x="250" y="15" width="20" height="35" fill="#a8a8a8" stroke="#2a2a2a" stroke-width="3"/>
+  <!-- 烟 -->
+  <circle cx="260" cy="10" r="6" fill="white" opacity="0.7"/>
+  <circle cx="265" cy="0" r="5" fill="white" opacity="0.7"/>
+  <!-- 树 -->
+  <rect x="60" y="280" width="8" height="70" fill="#8b4513"/>
+  <circle cx="64" cy="280" r="25" fill="#5fa83d"/>
+  <rect x="335" y="290" width="8" height="60" fill="#8b4513"/>
+  <circle cx="339" cy="285" r="20" fill="#7ed957"/>
+</svg>

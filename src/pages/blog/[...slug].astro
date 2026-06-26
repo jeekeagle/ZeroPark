@@ -1,0 +1,261 @@
+---
+// ============================================================================
+// 博客详情页 /blog/[slug]
+// ============================================================================
+
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+}
+
+const { post } = Astro.props;
+const { Content } = await post.render();
+
+// 上一篇 / 下一篇
+const allPosts = (await getCollection('posts', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const idx = allPosts.findIndex((p) => p.slug === post.slug);
+const prev = idx < allPosts.length - 1 ? allPosts[idx + 1] : null;
+const next = idx > 0 ? allPosts[idx - 1] : null;
+const B = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+---
+
+<BaseLayout title={post.data.title} description={post.data.summary}>
+  <article class="post container-narrow">
+    <header class="post-header">
+      <div class="post-meta">
+        <time datetime={post.data.date.toISOString()}>
+          {post.data.date.toLocaleDateString('zh-CN', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          })}
+        </time>
+        {post.data.updated && (
+          <span class="muted">
+            （更新于 {post.data.updated.toLocaleDateString('zh-CN')}）
+          </span>
+        )}
+      </div>
+      <h1 class="post-title">{post.data.title}</h1>
+      {post.data.summary && <p class="post-summary">{post.data.summary}</p>}
+      {post.data.tags.length > 0 && (
+        <div class="post-tags">
+          {post.data.tags.map((tag) => (
+            <a href={`${B}tags/${tag}`} class="tag">#{tag}</a>
+          ))}
+        </div>
+      )}
+    </header>
+
+    <div class="post-body">
+      <Content />
+    </div>
+
+    <footer class="post-footer">
+      <nav class="post-nav" aria-label="文章导航">
+        {prev ? (
+          <a href={`${B}blog/${prev.slug}`} class="post-nav-link prev">
+            <span class="post-nav-direction">← 上一篇</span>
+            <span class="post-nav-title">{prev.data.title}</span>
+          </a>
+        ) : <span />}
+        {next ? (
+          <a href={`${B}blog/${next.slug}`} class="post-nav-link next">
+            <span class="post-nav-direction">下一篇 →</span>
+            <span class="post-nav-title">{next.data.title}</span>
+          </a>
+        ) : <span />}
+      </nav>
+    </footer>
+  </article>
+</BaseLayout>
+
+<style>
+  .post {
+    padding-top: var(--space-8);
+  }
+
+  .post-header {
+    margin-bottom: var(--space-12);
+    padding-bottom: var(--space-8);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .post-meta {
+    color: var(--color-fg-muted);
+    font-size: var(--text-sm);
+    font-family: var(--font-mono);
+    margin-bottom: var(--space-4);
+  }
+
+  .post-title {
+    font-family: var(--font-serif);
+    font-size: clamp(var(--text-3xl), 5vw, var(--text-4xl));
+    line-height: 1.25;
+    margin-bottom: var(--space-4);
+    letter-spacing: -0.02em;
+  }
+
+  .post-summary {
+    font-size: var(--text-lg);
+    color: var(--color-fg-muted);
+    line-height: 1.6;
+    margin-bottom: var(--space-4);
+    font-family: var(--font-serif);
+    font-style: italic;
+  }
+
+  .post-tags {
+    display: flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  /* 文章正文排版 — 为阅读优化 */
+  .post-body {
+    font-family: var(--font-serif);
+    font-size: 1.0625rem;
+    line-height: 1.85;
+    color: var(--color-fg);
+  }
+
+  .post-body :global(h2) {
+    font-family: var(--font-sans);
+    font-size: var(--text-2xl);
+    margin-top: var(--space-16);
+    margin-bottom: var(--space-4);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .post-body :global(h3) {
+    font-family: var(--font-sans);
+    font-size: var(--text-xl);
+    margin-top: var(--space-12);
+    margin-bottom: var(--space-3);
+  }
+
+  .post-body :global(p) {
+    margin-block: var(--space-6);
+  }
+
+  .post-body :global(a) {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, var(--color-link) 40%, transparent);
+  }
+
+  .post-body :global(a:hover) {
+    text-decoration-color: var(--color-link);
+  }
+
+  .post-body :global(blockquote) {
+    border-left: 3px solid var(--color-accent);
+    padding: var(--space-2) var(--space-6);
+    margin-block: var(--space-8);
+    color: var(--color-fg-muted);
+    font-style: italic;
+    background: var(--color-bg-muted);
+    border-radius: 0 var(--radius-base) var(--radius-base) 0;
+  }
+
+  .post-body :global(ul),
+  .post-body :global(ol) {
+    padding-left: var(--space-8);
+    margin-block: var(--space-6);
+  }
+
+  .post-body :global(li) {
+    margin-block: var(--space-3);
+  }
+
+  .post-body :global(img) {
+    margin-block: var(--space-8);
+    border-radius: var(--radius-base);
+  }
+
+  .post-body :global(pre) {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: var(--space-4) var(--space-6);
+    border-radius: var(--radius-base);
+    overflow-x: auto;
+    line-height: 1.6;
+  }
+
+  .post-body :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  .post-body :global(pre code) {
+    background: transparent;
+    padding: 0;
+  }
+
+  /* 上下篇导航 */
+  .post-footer {
+    margin-top: var(--space-16);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .post-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-6);
+  }
+
+  .post-nav-link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-base);
+    color: var(--color-fg);
+    transition: all 0.15s ease;
+  }
+
+  .post-nav-link:hover {
+    border-color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  .post-nav-link.next {
+    text-align: right;
+  }
+
+  .post-nav-direction {
+    color: var(--color-fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  .post-nav-title {
+    font-weight: 500;
+  }
+
+  @media (max-width: 600px) {
+    .post-nav {
+      grid-template-columns: 1fr;
+    }
+    .post-nav-link.next {
+      text-align: left;
+    }
+  }
+</style>

@@ -1,0 +1,39 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+const B = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+---
+
+<BaseLayout title="404 · 找不到这一页">
+  <div class="not-found container-narrow">
+    <h1>404</h1>
+    <p class="lead">
+      这里似乎没有你想要的东西。
+    </p>
+    <p class="muted">
+      要不回到 <a href={`${B}`}>首页</a>？或者去 <a href={`${B}blog`}>博客</a>、<a href={`${B}reading`}>书单</a>、<a href={`${B}daughter`}>童话屋</a> 逛逛？
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .not-found {
+    text-align: center;
+    padding-top: var(--space-16);
+  }
+
+  .not-found h1 {
+    font-family: var(--font-serif);
+    font-size: 6rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    letter-spacing: -0.05em;
+    line-height: 1;
+    margin-bottom: var(--space-4);
+  }
+
+  .lead {
+    font-size: var(--text-xl);
+    font-family: var(--font-serif);
+    margin-bottom: var(--space-2);
+  }
+</style>

@@ -1,0 +1,144 @@
+---
+// ============================================================================
+// 电影详情 /films/[slug]
+// ============================================================================
+
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const films = await getCollection('films');
+  return films.map((film) => ({
+    params: { slug: film.slug },
+    props: { film },
+  }));
+}
+
+interface Props {
+  film: CollectionEntry<'films'>;
+}
+
+const { film } = Astro.props;
+const { Content } = await film.render();
+const B = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+---
+
+<BaseLayout title={film.data.title} description={film.data.summary}>
+  <article class="film-detail container-narrow">
+    <header class="film-header">
+      <a href={`${B}films`} class="back">← 回到电影</a>
+
+      <div class="film-title-block">
+        <h1 class="film-title">{film.data.title}</h1>
+        <p class="film-subtitle muted">
+          {film.data.director} · {film.data.year}
+          {film.data.region && ` · ${film.data.region}`}
+        </p>
+      </div>
+
+      <dl class="film-facts">
+        {film.data.duration && (
+          <>
+            <dt>片长</dt>
+            <dd>{film.data.duration} 分钟</dd>
+          </>
+        )}
+        {film.data.genre.length > 0 && (
+          <>
+            <dt>类型</dt>
+            <dd>{film.data.genre.join(' / ')}</dd>
+          </>
+        )}
+        {film.data.watchedAt && (
+          <>
+            <dt>观看</dt>
+            <dd>{film.data.watchedAt.toLocaleDateString('zh-CN')}</dd>
+          </>
+        )}
+        {film.data.rating !== undefined && film.data.rating > 0 && (
+          <>
+            <dt>评分</dt>
+            <dd class="rating">{'★'.repeat(film.data.rating)}<span class="muted">{'☆'.repeat(5 - film.data.rating)}</span></dd>
+          </>
+        )}
+      </dl>
+
+      {film.data.tags.length > 0 && (
+        <div class="film-tags">
+          {film.data.tags.map((tag) => (
+            <a href={`${B}tags/${tag}`} class="tag">#{tag}</a>
+          ))}
+        </div>
+      )}
+    </header>
+
+    <div class="film-body">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .film-header {
+    margin-bottom: var(--space-12);
+    padding-bottom: var(--space-8);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .back {
+    color: var(--color-fg-muted);
+    font-size: var(--text-sm);
+    display: inline-block;
+    margin-bottom: var(--space-6);
+  }
+
+  .film-title {
+    font-family: var(--font-serif);
+    font-size: clamp(var(--text-3xl), 5vw, var(--text-4xl));
+    line-height: 1.3;
+    margin: 0 0 var(--space-2);
+    letter-spacing: -0.02em;
+  }
+
+  .film-subtitle {
+    font-size: var(--text-base);
+    margin-bottom: var(--space-6);
+  }
+
+  .film-facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-4) 0;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    font-size: var(--text-sm);
+    margin: 0;
+  }
+
+  .film-facts dt {
+    color: var(--color-fg-muted);
+  }
+
+  .film-facts dd {
+    margin: 0;
+  }
+
+  .rating {
+    color: #e8b43d;
+    letter-spacing: 1px;
+  }
+
+  .film-tags {
+    display: flex;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+    flex-wrap: wrap;
+  }
+
+  .film-body {
+    font-family: var(--font-serif);
+    font-size: 1.0625rem;
+    line-height: 1.85;
+  }
+</style>

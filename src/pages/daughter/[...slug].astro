@@ -1,0 +1,230 @@
+---
+// ============================================================================
+// 女儿详情页 /daughter/[slug]
+// ============================================================================
+
+import { getCollection, type CollectionEntry } from 'astro:content';
+import DaughterLayout from '~/layouts/DaughterLayout.astro';
+
+export async function getStaticPaths() {
+  const items = await getCollection('daughter');
+  return items.map((item) => ({
+    params: { slug: item.slug },
+    props: { item },
+  }));
+}
+
+interface Props {
+  item: CollectionEntry<'daughter'>;
+}
+
+const { item } = Astro.props;
+const { Content } = await item.render();
+
+const kindLabel: Record<string, string> = {
+  artwork: '画作',
+  story: '故事',
+  milestone: '里程碑',
+  photo: '照片',
+};
+
+const kindEmoji: Record<string, string> = {
+  artwork: '🎨',
+  story: '📖',
+  milestone: '⭐',
+  photo: '📷',
+};
+const B = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+---
+
+<DaughterLayout title={item.data.title} description={item.data.summary}>
+  <article class="daughter-detail container-narrow">
+    <header class="detail-header">
+      <a href={`${B}daughter`} class="back">← 回到童话屋</a>
+
+      <div class="detail-meta">
+        <span class="detail-kind">
+          {kindEmoji[item.data.kind]} {kindLabel[item.data.kind]}
+        </span>
+        {item.data.ageYears !== undefined && (
+          <span class="detail-age">
+            {item.data.ageYears} 岁{item.data.ageMonths ? ` ${item.data.ageMonths} 个月` : ''}
+          </span>
+        )}
+        <time class="detail-date">
+          {item.data.date.toLocaleDateString('zh-CN', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          })}
+        </time>
+      </div>
+
+      <h1 class="detail-title">{item.data.title}</h1>
+      {item.data.summary && <p class="detail-summary">{item.data.summary}</p>}
+      {item.data.narrator && <p class="detail-narrator muted">— {item.data.narrator}记</p>}
+    </header>
+
+    <!-- 媒体 -->
+    {item.data.media.length > 0 && (
+      <div class="detail-media">
+        {item.data.media.map((m) => {
+          const mediaUrl = `${B}${m.src.replace(/^\//, '')}`;
+          return (
+          <figure class="media-figure">
+            {m.type === 'image' && <img src={mediaUrl} alt={m.caption ?? item.data.title} loading="lazy" />}
+            {m.type === 'audio' && (
+              <audio controls preload="none" class="media-audio">
+                <source src={mediaUrl} />
+              </audio>
+            )}
+            {m.type === 'video' && (
+              <video controls preload="metadata" class="media-video">
+                <source src={mediaUrl} />
+              </video>
+            )}
+            {m.caption && <figcaption class="media-caption">{m.caption}</figcaption>}
+          </figure>
+          );
+        })}
+      </div>
+    )}
+
+    <!-- 正文 -->
+    <div class="detail-body">
+      <Content />
+    </div>
+
+    {item.data.tags.length > 0 && (
+      <footer class="detail-footer">
+        {item.data.tags.map((tag) => (
+          <a href={`${B}tags/${tag}`} class="tag tag-warm">#{tag}</a>
+        ))}
+      </footer>
+    )}
+  </article>
+</DaughterLayout>
+
+<style>
+  .detail-header {
+    text-align: center;
+    margin-bottom: var(--space-8);
+    padding-bottom: var(--space-8);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-accent-warm) 20%, transparent);
+  }
+
+  .back {
+    color: var(--color-fg-muted);
+    font-size: var(--text-sm);
+    display: inline-block;
+    margin-bottom: var(--space-6);
+  }
+
+  .detail-meta {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+    font-size: var(--text-sm);
+    color: var(--color-fg-muted);
+    margin-bottom: var(--space-4);
+  }
+
+  .detail-kind {
+    background: color-mix(in srgb, var(--color-accent-warm) 18%, transparent);
+    color: var(--color-accent-warm);
+    padding: 4px var(--space-3);
+    border-radius: var(--radius-pill);
+    font-weight: 500;
+  }
+
+  .detail-age {
+    background: color-mix(in srgb, var(--color-accent-warm) 8%, transparent);
+    padding: 4px var(--space-3);
+    border-radius: var(--radius-pill);
+    color: var(--color-accent-warm);
+  }
+
+  .detail-title {
+    font-family: var(--font-serif);
+    font-size: clamp(var(--text-3xl), 5vw, var(--text-4xl));
+    line-height: 1.3;
+    margin: var(--space-3) 0;
+    color: var(--color-fg);
+    letter-spacing: -0.02em;
+  }
+
+  .detail-summary {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    color: var(--color-fg-muted);
+    line-height: 1.7;
+    font-style: italic;
+    margin: var(--space-3) auto var(--space-4);
+    max-width: 32rem;
+  }
+
+  .detail-narrator {
+    font-family: var(--font-serif);
+    font-size: var(--text-sm);
+  }
+
+  /* 媒体 */
+  .detail-media {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    margin-block: var(--space-8);
+  }
+
+  .media-figure {
+    margin: 0;
+  }
+
+  .media-figure img {
+    width: 100%;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-base);
+  }
+
+  .media-audio,
+  .media-video {
+    width: 100%;
+  }
+
+  .media-caption {
+    text-align: center;
+    color: var(--color-fg-muted);
+    font-size: var(--text-sm);
+    margin-top: var(--space-2);
+    font-family: var(--font-serif);
+    font-style: italic;
+  }
+
+  /* 正文 */
+  .detail-body {
+    font-family: var(--font-serif);
+    font-size: 1.0625rem;
+    line-height: 1.85;
+  }
+
+  .detail-footer {
+    margin-top: var(--space-12);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  .tag-warm {
+    background: color-mix(in srgb, var(--color-accent-warm) 10%, transparent);
+    color: var(--color-accent-warm);
+  }
+
+  .tag-warm:hover {
+    background: color-mix(in srgb, var(--color-accent-warm) 20%, transparent);
+    color: var(--color-accent-warm);
+  }
+</style>

@@ -1,0 +1,170 @@
+---
+// ============================================================================
+// 项目集 /projects
+// ============================================================================
+
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+
+const all = await getCollection('projects');
+const featured = all.filter((p) => p.data.featured);
+const others = all.filter((p) => !p.data.featured);
+
+const allSorted = [...featured, ...others].sort((a, b) => {
+  // 进行中靠前，已完成按时间倒序
+  const order = { active: 0, planning: 1, shipped: 2, archived: 3 };
+  const ao = order[a.data.status] ?? 4;
+  const bo = order[b.data.status] ?? 4;
+  if (ao !== bo) return ao - bo;
+  return b.data.date.getTime() - a.data.date.getTime();
+});
+
+const statusLabel: Record<string, string> = {
+  planning: '计划中',
+  active: '进行中',
+  shipped: '已完成',
+  archived: '已归档',
+};
+const B = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+---
+
+<BaseLayout
+  title="项目"
+  description="我做过的、正在做的、和想做的事。"
+>
+  <div class="container">
+    <header class="page-header">
+      <h1>项目</h1>
+      <p class="muted">做过的事，做了一半的事，想做的事。</p>
+    </header>
+
+    <div class="project-list">
+      {allSorted.map((project) => (
+        <a href={`${B}projects/${project.slug}`} class="project-row">
+          <div class="project-status">
+            <span class={`status-dot status-${project.data.status}`}></span>
+            <span class="status-label">{statusLabel[project.data.status]}</span>
+          </div>
+
+          <div class="project-main">
+            <h3 class="project-title">{project.data.title}</h3>
+            {project.data.summary && <p class="project-summary muted">{project.data.summary}</p>}
+            {project.data.tech.length > 0 && (
+              <div class="project-tech">
+                {project.data.tech.slice(0, 6).map((t) => (
+                  <span class="tech-tag">{t}</span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {project.data.duration && (
+            <div class="project-duration muted">{project.data.duration}</div>
+          )}
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-header {
+    margin-bottom: var(--space-12);
+  }
+
+  .page-header h1 {
+    font-family: var(--font-serif);
+    font-size: var(--text-4xl);
+    margin-bottom: var(--space-3);
+  }
+
+  .project-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .project-row {
+    display: grid;
+    grid-template-columns: 100px 1fr auto;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    margin: 0 calc(var(--space-6) * -1);
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-fg);
+    transition: background 0.15s ease;
+  }
+
+  .project-row:hover {
+    background: var(--color-bg-muted);
+    text-decoration: none;
+  }
+
+  .project-row:hover .project-title {
+    color: var(--color-accent);
+  }
+
+  .project-status {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-fg-subtle);
+  }
+
+  .status-active { background: #4a8268; }
+  .status-planning { background: #c47a5a; }
+  .status-shipped { background: #6b8caf; }
+  .status-archived { background: #999; }
+
+  .status-label {
+    color: var(--color-fg-muted);
+  }
+
+  .project-title {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    margin: 0 0 var(--space-2);
+    transition: color 0.15s ease;
+  }
+
+  .project-summary {
+    line-height: 1.6;
+    margin: 0 0 var(--space-3);
+  }
+
+  .project-tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .tech-tag {
+    padding: 2px var(--space-2);
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    color: var(--color-fg-muted);
+    font-family: var(--font-mono);
+  }
+
+  .project-duration {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 720px) {
+    .project-row {
+      grid-template-columns: 1fr;
+      gap: var(--space-3);
+    }
+  }
+</style>

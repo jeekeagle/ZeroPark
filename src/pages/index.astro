@@ -1,0 +1,379 @@
+---
+// ============================================================================
+// 首页 · 个人数字园的门厅
+// ============================================================================
+
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+
+// 拉取最近的几个内容
+const kindLabelMap: Record<string, string> = {
+  artwork: '画作',
+  story: '故事',
+  milestone: '里程碑',
+  photo: '照片',
+};
+const kindLabel = (k: string) => kindLabelMap[k] ?? k;
+
+const recentPosts = (await getCollection('posts', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+
+const recentBooks = (await getCollection('books', ({ data }) => data.status === 'read'))
+  .sort((a, b) => (b.data.finishedAt?.getTime() ?? 0) - (a.data.finishedAt?.getTime() ?? 0))
+  .slice(0, 3);
+
+const recentDaughter = (await getCollection('daughter'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 2);
+
+const projectCount = (await getCollection('projects')).length;
+const bookCount = (await getCollection('books')).length;
+const filmCount = (await getCollection('films')).length;
+const daughterCount = (await getCollection('daughter')).length;
+const B = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+---
+
+<BaseLayout
+  title="Apodex"
+  description="一个关于阅读、电影、项目、工作日志、博客和女儿成长的小园子。"
+>
+  <!-- 欢迎区 -->
+  <section class="hero container">
+    <p class="hero-greeting">你好，欢迎来到</p>
+    <h1 class="hero-title">
+      <span class="hero-mark">A</span>podex
+    </h1>
+    <p class="hero-tagline">
+      一座数字的小园子 ——
+      <br />
+      种着读过的书、看过的电影、做过的项目、写下的日志，
+      <br />
+      还有女儿每年长高一点的痕迹。
+    </p>
+    <div class="hero-cta">
+      <a href={`${B}blog`} class="btn">开始逛逛</a>
+      <a href={`${B}about`} class="btn-ghost">关于我</a>
+    </div>
+  </section>
+
+  <!-- 统计 -->
+  <section class="stats container">
+    <a href={`${B}reading`} class="stat">
+      <span class="stat-num">{bookCount}</span>
+      <span class="stat-label">本书</span>
+    </a>
+    <a href={`${B}films`} class="stat">
+      <span class="stat-num">{filmCount}</span>
+      <span class="stat-label">部电影</span>
+    </a>
+    <a href={`${B}projects`} class="stat">
+      <span class="stat-num">{projectCount}</span>
+      <span class="stat-label">个项目</span>
+    </a>
+    <a href={`${B}daughter`} class="stat stat-warm">
+      <span class="stat-num">{daughterCount}</span>
+      <span class="stat-label">个成长瞬间</span>
+    </a>
+  </section>
+
+  <!-- 最近博客 -->
+  <section class="section container-wide">
+    <div class="section-header">
+      <h2>最近的博客</h2>
+      <a href={`${B}blog`} class="see-all">全部 →</a>
+    </div>
+    <div class="grid grid-3">
+      {recentPosts.map((post) => (
+        <a href={`${B}blog/${post.slug}`} class="card">
+          <time class="card-date">
+            {post.data.date.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}
+          </time>
+          <h3 class="card-title">{post.data.title}</h3>
+          {post.data.summary && <p class="card-summary">{post.data.summary}</p>}
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 最近读完的书 -->
+  <section class="section container-wide">
+    <div class="section-header">
+      <h2>最近读完的书</h2>
+      <a href={`${B}reading`} class="see-all">完整书单 →</a>
+    </div>
+    <div class="grid grid-3">
+      {recentBooks.map((book) => (
+        <a href={`${B}reading/${book.slug}`} class="card">
+          {book.data.cover && (
+            <img src={book.data.cover} alt={book.data.title} class="card-cover" loading="lazy" />
+          )}
+          <h3 class="card-title">{book.data.title}</h3>
+          <p class="card-meta">{book.data.author}</p>
+          {book.data.rating && (
+            <p class="card-rating">
+              {'★'.repeat(book.data.rating)}
+              <span class="muted">{'☆'.repeat(5 - book.data.rating)}</span>
+            </p>
+          )}
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 女儿成长 -->
+  {recentDaughter.length > 0 && (
+    <section class="section section-warm container-wide">
+      <div class="section-header">
+        <h2 class="warm-title">女儿的童话屋</h2>
+        <a href={`${B}daughter`} class="see-all see-all-warm">走进小屋 →</a>
+      </div>
+      <div class="grid grid-2">
+        {recentDaughter.map((item) => (
+          <a href={`${B}daughter/${item.slug}`} class="card warm-card">
+            <div class="warm-meta">
+              <span class="warm-kind">{kindLabel(item.data.kind)}</span>
+              {item.data.ageYears !== undefined && (
+                <span class="warm-age">{item.data.ageYears} 岁</span>
+              )}
+              <time class="warm-date">
+                {item.data.date.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long' })}
+              </time>
+            </div>
+            <h3 class="card-title">{item.data.title}</h3>
+            {item.data.summary && <p class="card-summary">{item.data.summary}</p>}
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-block: var(--space-16) var(--space-12);
+    text-align: center;
+  }
+
+  .hero-greeting {
+    font-family: var(--font-serif);
+    color: var(--color-fg-muted);
+    margin-bottom: var(--space-2);
+    font-size: var(--text-base);
+  }
+
+  .hero-title {
+    font-size: clamp(var(--text-5xl), 8vw, 5rem);
+    font-family: var(--font-serif);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: var(--space-6);
+  }
+
+  .hero-mark {
+    color: var(--color-accent);
+    font-style: italic;
+  }
+
+  .hero-tagline {
+    color: var(--color-fg-muted);
+    font-size: var(--text-lg);
+    line-height: 1.8;
+    max-width: 36rem;
+    margin: 0 auto var(--space-8);
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: var(--space-4);
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-3) var(--space-6);
+    color: var(--color-fg-muted);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-base);
+    font-weight: 500;
+    transition: all 0.15s ease;
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  /* 统计 */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--space-6);
+    padding-block: var(--space-8) var(--space-16);
+    border-block: 1px solid var(--color-border);
+    margin-block: var(--space-8);
+  }
+
+  .stat {
+    text-align: center;
+    color: var(--color-fg);
+    transition: color 0.15s ease;
+  }
+
+  .stat:hover {
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  .stat-warm:hover {
+    color: var(--color-accent-warm);
+  }
+
+  .stat-num {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: var(--text-4xl);
+    font-weight: 600;
+    line-height: 1;
+    margin-bottom: var(--space-2);
+  }
+
+  .stat-label {
+    color: var(--color-fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  /* 章节 */
+  .section {
+    padding-block: var(--space-8) var(--space-12);
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: var(--space-6);
+  }
+
+  .section-header h2 {
+    margin: 0;
+    font-size: var(--text-2xl);
+  }
+
+  .see-all {
+    color: var(--color-fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  .see-all-warm {
+    color: var(--color-accent-warm);
+  }
+
+  /* 卡片 */
+  .card {
+    display: block;
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    color: var(--color-fg);
+    transition: all 0.2s ease;
+  }
+
+  .card:hover {
+    border-color: var(--color-accent);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-base);
+    text-decoration: none;
+  }
+
+  .warm-card:hover {
+    border-color: var(--color-accent-warm);
+  }
+
+  .card-cover {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-base);
+    margin-bottom: var(--space-4);
+  }
+
+  .card-date {
+    color: var(--color-fg-subtle);
+    font-size: var(--text-xs);
+    font-family: var(--font-mono);
+    display: block;
+    margin-bottom: var(--space-2);
+  }
+
+  .card-title {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.4;
+    margin: 0 0 var(--space-2);
+  }
+
+  .card-summary {
+    color: var(--color-fg-muted);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-meta {
+    color: var(--color-fg-muted);
+    font-size: var(--text-sm);
+    margin: 0;
+  }
+
+  .card-rating {
+    color: #e8b43d;
+    font-size: var(--text-base);
+    margin: var(--space-2) 0 0;
+    letter-spacing: 2px;
+  }
+
+  /* 女儿模块暖色 */
+  .section-warm {
+    background: color-mix(in srgb, var(--color-accent-warm) 4%, transparent);
+    border-radius: var(--radius-lg);
+    padding: var(--space-8);
+    margin-block: var(--space-12);
+  }
+
+  .warm-title {
+    color: var(--color-accent-warm);
+  }
+
+  .warm-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-xs);
+    color: var(--color-fg-muted);
+    margin-bottom: var(--space-2);
+  }
+
+  .warm-kind {
+    background: color-mix(in srgb, var(--color-accent-warm) 18%, transparent);
+    color: var(--color-accent-warm);
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-pill);
+    font-weight: 500;
+  }
+
+  .warm-age {
+    background: var(--color-bg-elevated);
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-pill);
+  }
+</style>
